@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Report Lost Item</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins';
+}
+
+body{
+    background:url('NIT-WARANGAL.jpeg') center/cover no-repeat;
+    color:white;
+    padding-top:60px;
+}
+
+body::before{
+    content:"";
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background: linear-gradient(
+        rgba(0,0,0,0.85),
+        rgba(20,20,20,0.95)
+    );
+    backdrop-filter: blur(3px);
+    z-index:-1;
+}
+
+.topbar{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    padding:12px 25px;
+    background:#000000;
+    font-weight:600;
+    font-size:18px;
+    z-index:1000;
+}
+
+.title{
+    text-align:center;
+    font-size:34px;
+    margin:20px 0;
+}
+
+.form-box{
+    width:450px;
+    margin:auto;
+    padding:30px;
+    border-radius:14px;
+
+    background:rgba(255,255,255,0.08);
+    backdrop-filter: blur(12px);
+
+    border:1px solid rgba(255,255,255,0.15);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+
+    transition:0.3s;
+}
+
+.form-box:hover{
+    transform:translateY(-3px);
+}
+
+.row{
+    display:flex;
+    align-items:center;
+    margin:15px 0;
+}
+
+.row label{
+    width:130px;
+    font-size:14px;
+}
+
+.row input,
+.row textarea{
+    flex:1;
+    padding:10px;
+    border-radius:8px;
+    border:1px solid transparent;
+    background:#111111;
+    color:white;
+}
+
+.row input:focus,
+.row textarea:focus{
+    outline:none;
+    border:1px solid #e5e5e5;
+}
+
+textarea{
+    height:80px;
+}
+
+.buttons{
+    display:flex;
+    gap:10px;
+    margin-top:20px;
+}
+
+.submit{
+    flex:1;
+    background:#e5e5e5;
+    color:black;
+    border:none;
+    padding:10px;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:500;
+}
+
+.reset{
+    flex:1;
+    background:#1f1f1f;
+    border:none;
+    padding:10px;
+    border-radius:8px;
+    color:white;
+}
+
+#preview{
+    width:100%;
+    margin-top:10px;
+    border-radius:8px;
+    display:none;
+}
+
+.tip{
+    width:450px;
+    margin:15px auto;
+    padding:10px;
+    background:#111111;
+    border-left:4px solid #e5e5e5;
+    border-radius:8px;
+    font-size:13px;
+}
+
+.footer{
+    margin-top:60px;
+    padding:30px;
+    background:#000000;
+}
+
+.footer-content{
+    display:flex;
+    justify-content:space-around;
+    flex-wrap:wrap;
+    gap:20px;
+}
+
+.footer h4{
+    margin-bottom:8px;
+}
+
+.footer p{
+    font-size:13px;
+    opacity:0.8;
+    cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">NITW RecoverHub</div>
+
+<div class="title">Report Lost Item</div>
+
+<div class="form-box">
+
+    <div class="row">
+        <label>Item:</label>
+        <input id="title" placeholder="Item name">
+    </div>
+
+    <div class="row">
+        <label>Description:</label>
+        <textarea id="desc"></textarea>
+    </div>
+
+    <div class="row">
+        <label>Location:</label>
+        <input id="location">
+    </div>
+
+    <div class="row">
+        <label>Date:</label>
+        <input type="date" id="date">
+    </div>
+
+    <div class="row">
+        <label>Contact:</label>
+        <input id="contact">
+    </div>
+
+    <div class="row">
+        <label>Photo:</label>
+        <input type="file" id="image" onchange="previewImage()">
+    </div>
+
+    <img id="preview">
+
+    <div class="buttons">
+        <button class="submit" onclick="addItem()">Submit</button>
+        <button class="reset" onclick="resetForm()">Reset</button>
+    </div>
+
+</div>
+
+<div class="tip">
+Tip: Add detailed description and location to increase chances of recovery.
+</div>
+
+<div class="footer">
+<div class="footer-content">
+<div>
+<h4>About</h4>
+<p>Helping NITW students recover lost belongings quickly.</p>
+</div>
+<div>
+<h4>Quick Links</h4>
+<p onclick="go('index.html')">Home</p>
+<p onclick="go('search.html')">Search Items</p>
+</div>
+<div>
+<h4>Contact</h4>
+<p>nitw.lostfound@gmail.com</p>
+</div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const supabaseClient=supabase.createClient(
+    "https://ibrhzttxagvrerwxmzvt.supabase.co",
+    "sb_publishable_Wz0pO6F7GI8ZEhs_J3WrjQ_D8cegRdP"
+);
+
+function previewImage(){
+    const file=document.getElementById("image").files[0];
+    const preview=document.getElementById("preview");
+    if(file){
+        preview.src=URL.createObjectURL(file);
+        preview.style.display="block";
+    }
+}
+
+function resetForm(){
+    document.querySelectorAll("input, textarea").forEach(i=>i.value="");
+    document.getElementById("preview").style.display="none";
+}
+
+async function addItem(){
+
+    const name=document.getElementById("title").value;
+    const description=document.getElementById("desc").value;
+    const location=document.getElementById("location").value;
+    const date_lost=document.getElementById("date").value;
+    const contact=document.getElementById("contact").value;
+
+    if(!name||!description||!location){
+        alert("Fill required fields");
+        return;
+    }
+
+    let imageUrl="";
+    const file=document.getElementById("image").files[0];
+
+    if(file){
+        const fileName=Date.now()+"_"+file.name;
+
+        const { error:uploadError }=await supabaseClient.storage
+            .from("images")
+            .upload(fileName,file);
+
+        if(uploadError){
+            alert("Image upload failed");
+            return;
+        }
+
+        imageUrl=supabaseClient.storage
+            .from("images")
+            .getPublicUrl(fileName).data.publicUrl;
+    }
+
+    const { error }=await supabaseClient
+        .from("lost_items")
+        .insert([{
+            name,
+            description,
+            location,
+            date_lost,
+            contact,
+            image:imageUrl
+        }]);
+
+    if(error){
+        alert(error.message);
+    } else{
+        alert("Lost item reported!");
+        resetForm();
+    }
+}
+</script>
+</body>
+</html>
